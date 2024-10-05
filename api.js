@@ -32,6 +32,7 @@ let speed = 0;
  * @var int
  */
 let half_angle = 0;
+let desplegableborr = document.getElementById('contenedorDesplegables');
 /**
  * @var string
  */
@@ -58,13 +59,14 @@ btnEnviarDatos.addEventListener('click', btnEnviarDatosAction);
  */
 function buscarDatos() {
     // Si la tabla tiene datos, los borramos
-    if (comprobarTablaCargada()) {
+    /*if (comprobarTablaCargada()) {
         limpiarListado();
-    }
+    }*/
     /**
      * @var string api_url - URL to connect
     */
    const api_url = seleccionarQuery();
+   console.info(api_url);
    console.clear(); // TODO: Borrar esto
    // Mostrar el loader
    //loader.style.display = 'block';
@@ -99,16 +101,16 @@ function buscarDatos() {
                             if (impacts) {
                                 //console.info(impacts);
                                 for (let impact of impacts) {
-                                    if (['Earth', 'Mars'].includes(impact.location)) {
+                                   // if (['Earth', 'Mars'].includes(impact.location)) {
                                         //console.log('Este impacto es de la tierra o marte');
                                         custom_datos.push(
                                             {[dato.activityID]: {
                                                 isGlancingBlow: impact.isGlancingBlow,
                                                 location: impact.location,
-                                                arrivalTime: impact.arrivalTime
+                                                arrivalTime: formatearFechas(impact.arrivalTime)
                                             }}
                                         );
-                                    }
+                                   // }
                                 }
                             }
                         }
@@ -117,9 +119,8 @@ function buscarDatos() {
                 }
             }
         }
-        console.info(custom_datos);
+        cargarDesplegable(custom_datos);
         //console.info(custom_datos);
-        
        })
        .catch(error => {
          console.error('Error:', error);
@@ -132,6 +133,25 @@ function buscarDatos() {
    } else {
     // TODO: Qué hacemos en caso de fallo?
    }
+
+}
+
+function cargarDesplegable(resultados) {
+    console.info(resultados);
+    const desplegable = document.getElementById('resultadosFiltro');
+    desplegable.innerHTML = ''; // Limpiar opciones existentes
+
+    for (let resultado of resultados) {
+        const activityID = Object.keys(resultado)[0]; // Obtener la clave dinámica
+        const impactData = resultado[activityID]; // Acceder al objeto interno
+
+        let opcion = document.createElement('option');
+        opcion.value = activityID;
+        opcion.innerHTML = `${impactData.arrivalTime} - ${impactData.location}`;
+        desplegable.appendChild(opcion);
+    }
+    const botejemplo = document.getElementById('ejemplo').classList.remove('d-none');
+    const deplegable = document.getElementById('contenedorDesplegables').classList.remove('d-none');
 }
 
 function seleccionarQuery() {
@@ -159,8 +179,8 @@ function btnEnviarDatosAction() {
         alert('¡Debe introducir los rangos de fechas!');
     } else {
         // Si por alguna razón no puede obtener los valores, que se quede con los predeterminados
-        begin_date = document.getElementById('beginDate').value ?? begin_date;
-        end_date = document.getElementById('endDate').value ?? end_date;
+        begin_date = document.getElementById('start-date').value ?? begin_date;
+        end_date = document.getElementById('end-date').value ?? end_date;
         console.log(`Buscando datos... Inicio: ${begin_date} Fin: ${end_date}`);
         buscarDatos();
     }
