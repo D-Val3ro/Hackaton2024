@@ -87,29 +87,27 @@ function buscarDatos() {
        })
        .then(datos => {
            // De los datos extraidos, hacer algo.
-           // TODO: Alguien que manipule el array y formatee los datos.
-           // dato es object
            console.info(datos);
            for (let dato of datos) {
             custom_datos.push({
                 [dato.activityID]: {
                     activityID: dato.activityID,
-                    startTime: dato.startTime,
+                    startTime: formatearFechas(dato.startTime),
                     cmeAnalyses: Array.isArray(dato.cmeAnalyses) 
                     ? dato.cmeAnalyses.map(analysis => ({
                         latitude: analysis.latitude,
                         longitude: analysis.longitude,
                         speed: analysis.speed,
-                        submissionTime: analysis.submissionTime,
+                        submissionTime: formatearFechas(analysis.submissionTime),
                         enlilList: Array.isArray(analysis.enlilList) 
                         ? analysis.enlilList.map(enlil => ({
-                            modelCompletionTime: enlil.modelCompletionTime,
-                            estimatedShockArrivalTime: enlil.estimatedShockArrivalTime,
+                            modelCompletionTime: formatearFechas(enlil.modelCompletionTime),
+                            estimatedShockArrivalTime: formatearFechas(enlil.estimatedShockArrivalTime),
                             impactList: Array.isArray(enlil.impactList)
                             ? enlil.impactList.map(impact => ({
                                 isGlancingBlow: impact.isGlancingBlow,
                                 location: impact.location,
-                                arrivalTime: impact.arrivalTime
+                                arrivalTime: formatearFechas(impact.arrivalTime)
                             }))
                             : []
                         }))
@@ -183,3 +181,16 @@ function limpiarListado() {
 function comprobarTablaCargada() {
     return contenedor_datos.childElementCount > 0;
 }
+
+function formatearFechas(dateTimeString) {
+    const date = new Date(dateTimeString);
+    
+    const year = date.getUTCFullYear();
+    const month = (date.getUTCMonth() + 1).toString().padStart(2, '0');
+    const day = date.getUTCDate().toString().padStart(2, '0');
+    const hours = date.getUTCHours().toString().padStart(2, '0');
+    const minutes = date.getUTCMinutes().toString().padStart(2, '0');
+    const seconds = date.getUTCSeconds().toString().padStart(2, '0');
+  
+    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+  }
