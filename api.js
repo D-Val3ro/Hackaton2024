@@ -87,39 +87,38 @@ function buscarDatos() {
        })
        .then(datos => {
            // De los datos extraidos, hacer algo.
-           console.info(datos);
-           for (let dato of datos) {
-            if (dato.cmeAnalyses && dato.cmeAnalyses[0].enlilList) {
-                custom_datos.push({
-                    [dato.activityID]: {
-                        activityID: dato.activityID,
-                     //   startTime: formatearFechas(dato.startTime),
-                        cmeAnalyses: Array.isArray(dato.cmeAnalyses)
-                        ? dato.cmeAnalyses.map(analysis => ({
-                     //       latitude: analysis.latitude,
-                     //       longitude: analysis.longitude,
-                     //       speed: analysis.speed,
-                     //       submissionTime: formatearFechas(analysis.submissionTime),
-                            enlilList: Array.isArray(analysis.enlilList)
-                            ? analysis.enlilList.map(enlil => ({
-                     //           modelCompletionTime: formatearFechas(enlil.modelCompletionTime),
-                     //           estimatedShockArrivalTime: enlil.estimatedShockArrivalTime ? formatearFechas(enlil.estimatedShockArrivalTime) : null,
-                                impactList: Array.isArray(enlil.impactList)
-                                ? enlil.impactList.map(impact => ({
-                                    isGlancingBlow: impact.isGlancingBlow,
-                                    location: impact.location,
-                                    arrivalTime: formatearFechas(impact.arrivalTime)
-                                }))
-                                : []
-                            }))
-                            : []
-                        }))
-                        : []
+           //console.info(datos);
+           for (let dato of datos) { // Tormenta
+            let aux_valido = dato.cmeAnalyses.length > 0 ? dato.cmeAnalyses : false;
+            if (aux_valido) {
+                for (let analisis of aux_valido) { // Analisis
+                    if (analisis.enlilList && analisis.enlilList.length > 0) {
+                        let lils = analisis.enlilList;
+                        for (let lil of lils) {
+                            let impacts = lil.impactList && lil.impactList.length > 0 ? lil.impactList : false;
+                            if (impacts) {
+                                //console.info(impacts);
+                                for (let impact of impacts) {
+                                    if (['Earth', 'Mars'].includes(impact.location)) {
+                                        //console.log('Este impacto es de la tierra o marte');
+                                        custom_datos.push(
+                                            {[dato.activityID]: {
+                                                isGlancingBlow: impact.isGlancingBlow,
+                                                location: impact.location,
+                                                arrivalTime: impact.arrivalTime
+                                            }}
+                                        );
+                                    }
+                                }
+                            }
+                        }
+                        
                     }
-                });
+                }
             }
         }
         console.info(custom_datos);
+        //console.info(custom_datos);
         
        })
        .catch(error => {
